@@ -1,5 +1,5 @@
 # CrowdSense AI Service Dependencies
-# For production crowd detection and analysis
+# Local person detection using OpenCV + MediaPipe
 
 # FastAPI framework
 fastapi==0.109.0
@@ -10,14 +10,11 @@ opencv-python-headless==4.9.0.80
 numpy>=1.24.0
 Pillow>=10.0.0
 
-# Optional: MediaPipe for better detection (uncomment if needed)
-# mediapipe>=0.10.9
+# MediaPipe for accurate person detection
+mediapipe>=0.10.9
 
 # Pydantic for data validation
 pydantic>=2.5.0
-
-# HTTP client (for health checks)
-httpx>=0.26.0
 
 # Environment variables
 python-dotenv>=1.0.0

@@ -1,10 +1,10 @@
 /**
  * Analyze API Route
- * Orchestrates snapshot analysis through AI service
+ * Orchestrates snapshot analysis through local AI service
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { analyzeImage } from "@/lib/ai/client";
+import { analyzeImage, checkAIServiceHealth } from "@/lib/ai/client";
 import { saveCrowdDataPoint } from "@/lib/firebase/service";
 import {
     withSecurity,
@@ -17,7 +17,7 @@ import { CaptureRequest, CaptureResponse } from "@/lib/types";
 
 /**
  * POST /api/analyze
- * Analyze a captured snapshot
+ * Analyze a captured snapshot using local OpenCV + MediaPipe service
  */
 export async function POST(request: NextRequest) {
     return withSecurity(request, async (req) => {
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
                 return apiError("Image too large (max 5MB)", 400, "image_too_large");
             }
 
-            // Analyze image with AI
+            // Analyze image with local AI service
             const analysisResult = await analyzeImage({
                 imageBase64: body.imageData,
                 locationId: body.locationId,
@@ -57,12 +57,10 @@ export async function POST(request: NextRequest) {
                 densityLevel: analysisResult.densityLevel,
                 confidence: analysisResult.confidence,
                 processingTimeMs: analysisResult.processingTimeMs,
-                aiProvider: analysisResult.metadata.aiProvider,
+                aiProvider: "local-opencv",
             });
 
             // Note: Image is NOT stored - only metadata is persisted
-            // The image data is immediately discarded after analysis
-
             const response: CaptureResponse = {
                 success: true,
                 analysisId: savedData.id,
@@ -88,13 +86,12 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
     return withSecurity(request, async () => {
         try {
-            const { checkAIServiceHealth } = await import("@/lib/ai/client");
             const health = await checkAIServiceHealth();
 
             return apiSuccess({
-                status: health.healthy ? "healthy" : "unhealthy",
-                provider: health.provider,
-                message: health.message,
+                status: health.available ? "healthy" : "unavailable",
+                version: health.version,
+                error: health.error,
                 timestamp: new Date().toISOString(),
             });
         } catch (error) {
