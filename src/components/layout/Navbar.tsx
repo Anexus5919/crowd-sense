@@ -32,7 +32,7 @@ export function Navbar() {
         <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur-sm">
             <div className="container-app flex h-16 items-center justify-between">
                 {/* Logo */}
-                <Link href="/" className="flex items-center gap-2.5">
+                <Link href="/" className="flex items-center gap-2.5" aria-label="CrowdSense - Go to dashboard">
                     <div className="relative h-8 w-8 overflow-hidden rounded-md">
                         <Image
                             src="/logo.png"
@@ -48,7 +48,7 @@ export function Navbar() {
                 </Link>
 
                 {/* Desktop Navigation */}
-                <nav className="hidden md:flex items-center gap-0.5">
+                <nav className="hidden md:flex items-center gap-0.5" role="navigation" aria-label="Main navigation">
                     {navItems.map((item) => {
                         const isActive = pathname === item.href;
                         const Icon = item.icon;
@@ -85,11 +85,14 @@ export function Navbar() {
                         size="icon"
                         className="md:hidden h-8 w-8"
                         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                        aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                        aria-expanded={mobileMenuOpen}
+                        aria-controls="mobile-navigation"
                     >
                         {mobileMenuOpen ? (
-                            <X className="h-4 w-4" />
+                            <X className="h-4 w-4" aria-hidden="true" />
                         ) : (
-                            <Menu className="h-4 w-4" />
+                            <Menu className="h-4 w-4" aria-hidden="true" />
                         )}
                     </Button>
                 </div>
@@ -99,13 +102,14 @@ export function Navbar() {
             <AnimatePresence>
                 {mobileMenuOpen && (
                     <motion.div
+                        id="mobile-navigation"
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
                         exit={{ opacity: 0, height: 0 }}
                         transition={{ duration: 0.15 }}
                         className="border-t border-border bg-background md:hidden overflow-hidden"
                     >
-                        <nav className="container-app flex flex-col gap-0.5 py-3">
+                        <nav className="container-app flex flex-col gap-0.5 py-3" role="navigation" aria-label="Main navigation">
                             {navItems.map((item) => {
                                 const isActive = pathname === item.href;
                                 const Icon = item.icon;

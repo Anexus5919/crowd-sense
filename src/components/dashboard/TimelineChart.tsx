@@ -30,12 +30,12 @@ const densityColors: Record<DensityLevel, string> = {
     high: "#ef4444",
 };
 
-export function TimelineChart({
+const TimelineChartComponent = ({
     data,
     title = "Crowd Timeline",
     className,
     compact = false,
-}: TimelineChartProps) {
+}: TimelineChartProps) => {
     // Transform data for chart
     const chartData = useMemo(() => {
         return data.map((stat) => ({
@@ -369,4 +369,7 @@ export function TimelineCompact({
             })}
         </div>
     );
-}
+};
+
+// Memoize the component to prevent unnecessary re-renders
+export const TimelineChart = React.memo(TimelineChartComponent);

@@ -79,13 +79,22 @@ const mockLocations: Location[] = [
     },
 ];
 
-function generateMockCrowdData(locationId: string): CrowdDataPoint[] {
+function generateMockCrowdData(locationId: string, startDate?: Date, endDate?: Date): CrowdDataPoint[] {
     const data: CrowdDataPoint[] = [];
-    const now = new Date();
 
-    // Generate last 24 hours of data
-    for (let i = 0; i < 24; i++) {
-        const timestamp = new Date(now.getTime() - i * 60 * 60 * 1000);
+    // Default to today if no dates provided
+    const targetDate = startDate || new Date();
+    const start = startDate || new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), 0, 0, 0);
+    const end = endDate || new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), 23, 59, 59);
+
+    // Generate data for each hour in the range
+    const startHour = start.getHours();
+    const endHour = end.getHours();
+    const totalHours = endHour - startHour + 1;
+
+    for (let i = 0; i < totalHours; i++) {
+        const timestamp = new Date(start);
+        timestamp.setHours(startHour + i);
         const hour = timestamp.getHours();
 
         // Simulate realistic patterns - higher during meal times
@@ -98,7 +107,7 @@ function generateMockCrowdData(locationId: string): CrowdDataPoint[] {
         const count = Math.max(0, baseCount + Math.floor(Math.random() * 15 - 7));
 
         data.push({
-            id: `data-${locationId}-${i}`,
+            id: `data-${locationId}-${timestamp.getTime()}`,
             locationId,
             timestamp,
             peopleCount: count,
@@ -263,7 +272,7 @@ export async function getCrowdData(
     lastDoc: DocumentSnapshot<DocumentData> | null;
 }> {
     if (!isFirebaseConfigured()) {
-        const mockData = generateMockCrowdData(locationId);
+        const mockData = generateMockCrowdData(locationId, options.startDate, options.endDate);
         return { data: mockData, lastDoc: null };
     }
 

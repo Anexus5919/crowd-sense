@@ -38,14 +38,14 @@ const priorityColors = {
     high: "border-l-primary",
 };
 
-export function AIInsightsPanel({
+const AIInsightsPanelComponent = ({
     suggestions,
     insight,
     className,
     onRefresh,
     isLoading = false,
     compact = false,
-}: AIInsightsPanelProps) {
+}: AIInsightsPanelProps) => {
     // Compact mode - simplified list
     if (compact) {
         return (
@@ -159,7 +159,10 @@ export function AIInsightsPanel({
             <div className="pointer-events-none absolute -bottom-20 -right-20 h-60 w-60 rounded-full bg-primary/5 blur-3xl" />
         </Card>
     );
-}
+};
+
+// Memoize the component to prevent unnecessary re-renders
+export const AIInsightsPanel = React.memo(AIInsightsPanelComponent);
 
 // Individual Suggestion Card
 function SuggestionCard({
